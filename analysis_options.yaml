@@ -1,0 +1,35 @@
+# DOT Analysis Options
+# [Fred Smart] - August 3, 2025
+
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "build/**"
+  
+  errors:
+    # Treat these as warnings instead of info
+    todo: warning
+    
+    # Ignore deprecated member warnings for now (speech_to_text package)
+    deprecated_member_use: ignore
+    deprecated_member_use_from_same_package: ignore
+
+linter:
+  rules:
+    # Enforce const constructors where possible
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+    
+    # Good practices
+    always_declare_return_types: true
+    avoid_print: false  # Allow print for development
+    prefer_single_quotes: true
+    unnecessary_this: true
+    
+    # Allow flexible coding during MVP
+    avoid_web_libraries_in_flutter: false
+    use_key_in_widget_constructors: false

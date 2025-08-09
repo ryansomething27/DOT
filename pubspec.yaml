@@ -1,0 +1,36 @@
+name: dot
+description: Digital Operations Terminal - Voice Assistant
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.10.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  
+  # Real voice recognition and API integration
+  speech_to_text: ^7.0.0
+  permission_handler: ^11.3.1
+  http: ^1.2.1
+  
+  # Audio handling and file management
+  path_provider: ^2.1.3
+  path: ^1.9.0
+  
+  # State management and utilities
+  flutter_riverpod: ^2.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/

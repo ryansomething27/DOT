@@ -1,0 +1,37 @@
+name = "dot-voice-worker"
+main = "worker.js"
+compatibility_date = "2024-08-01"
+compatibility_flags = ["nodejs_compat"]
+
+account_id = "214f246a805967f81a18fa1861815535"
+
+[env.production]
+workers_dev = false
+routes = [
+  { pattern = "api.homehustle.workers.dev/*", zone_name = "homehustle.workers.dev" }
+]
+
+[[kv_namespaces]]
+binding = "CONVERSATIONS"
+id = "8be7a132c7a7403884841be8fe54df66"
+
+[[kv_namespaces]]
+binding = "VOICE_CACHE"
+id = "2334c33d4676484d89fcf038f1956813"
+
+[[kv_namespaces]]
+binding = "PREFERENCES"
+id = "2d3903e1c9444b6891dab279f4998cab"
+
+[ai]
+binding = "AI"
+
+[vars]
+ENVIRONMENT = "production"
+API_VERSION = "1.0.0"
+CORS_ORIGIN = "*"
+
+# Firebase configuration (will be set via secrets)
+# FIREBASE_PROJECT_ID = "dot-app-homehustle"
+# FIREBASE_PRIVATE_KEY = "[secret]"
+# FIREBASE_CLIENT_EMAIL = "[secret]"

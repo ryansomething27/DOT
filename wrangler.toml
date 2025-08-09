@@ -1,0 +1,54 @@
+# DOT Cloudflare Worker Configuration
+# [Fred Smart] - August 3, 2025
+# [Kori Willis] - Fixed build configuration
+
+name = "dot-voice-worker"
+main = "cloudflare/worker-complete.js"
+compatibility_date = "2024-08-01"
+
+# Account details - PRODUCTION
+account_id = "214f246a805967f81a18fa1861815535"
+workers_dev = true
+
+# Environment variables
+[vars]
+ENVIRONMENT = "development"
+
+# KV Namespaces for conversation and cache storage
+[[kv_namespaces]]
+binding = "CONVERSATIONS"
+id = "8be7a132c7a7403884841be8fe54df66"
+preview_id = "8be7a132c7a7403884841be8fe54df66"
+
+[[kv_namespaces]]
+binding = "VOICE_CACHE"
+id = "2334c33d4676484d89fcf038f1956813"
+preview_id = "2334c33d4676484d89fcf038f1956813"
+
+[[kv_namespaces]]
+binding = "PREFERENCES"
+id = "2d3903e1c9444b6891dab279f4998cab"
+preview_id = "2d3903e1c9444b6891dab279f4998cab"
+
+# AI bindings
+[ai]
+binding = "AI"
+
+# Routes (production - uncomment when ready)
+# route = "api.homehustle.workers.dev/*"
+# zone_id = "YOUR_ZONE_ID"
+
+# Development settings
+[dev]
+port = 8787
+local_protocol = "http"
+
+# NO BUILD CONFIGURATION - This is pure JS, not TS
+# Removed [build] section that was causing errors
+
+# Limits
+[limits]
+cpu_ms = 50
+
+# Compatibility flags
+compatibility_flags = ["nodejs_compat"]

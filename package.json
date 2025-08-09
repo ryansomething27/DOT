@@ -1,0 +1,24 @@
+{
+  "name": "dot-voice-worker",
+  "version": "1.0.0",
+  "description": "DOT Voice Processing Worker for Cloudflare",
+  "main": "cloudflare/worker.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler publish",
+    "deploy:staging": "wrangler publish --env staging",
+    "deploy:production": "wrangler publish --env production",
+    "tail": "wrangler tail",
+    "test": "vitest"
+  },
+  "author": "Fred Smart",
+  "license": "PRIVATE",
+  "devDependencies": {
+    "wrangler": "^3.0.0",
+    "vitest": "^0.34.0",
+    "@cloudflare/workers-types": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

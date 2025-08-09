@@ -1,0 +1,127 @@
+rules_version = '2';
+// DOT Firebase Security Rules
+// [Kori Willis] - August 3, 2025
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isValidUser() {
+      return isAuthenticated() && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    
+    function hasHomeHustleLink() {
+      return isValidUser() && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.linkedToHomeHustle == true;
+    }
+    
+    // Users collection - users can only access their own data
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && 
+                      (!request.resource.data.diff(resource.data).affectedKeys()
+                        .hasAny(['userId', 'createdAt']));
+      allow delete: if false; // Users cannot delete their account via client
+    }
+    
+    // Conversations - user-scoped, auto-expire after 24 hours
+    match /conversations/{conversationId} {
+      allow read: if isAuthenticated() && 
+                    resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && 
+                      request.resource.data.userId == request.auth.uid &&
+                      request.resource.data.expiresAt is timestamp;
+      allow update: if isAuthenticated() && 
+                      resource.data.userId == request.auth.uid &&
+                      request.resource.data.userId == request.resource.data.userId;
+      allow delete: if false; // Let TTL handle deletion
+    }
+    
+    // Notes - user-scoped personal notes
+    match /notes/{noteId} {
+      allow read: if isAuthenticated() && 
+                    resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && 
+                      request.resource.data.userId == request.auth.uid &&
+                      request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() && 
+                      resource.data.userId == request.auth.uid &&
+                      request.resource.data.userId == resource.data.userId &&
+                      request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAuthenticated() && 
+                      resource.data.userId == request.auth.uid;
+    }
+    
+    // Todos - user-scoped task management
+    match /todos/{todoId} {
+      allow read: if isAuthenticated() && 
+                    resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && 
+                      request.resource.data.userId == request.auth.uid &&
+                      request.resource.data.createdAt == request.time &&
+                      request.resource.data.completed == false;
+      allow update: if isAuthenticated() && 
+                      resource.data.userId == request.auth.uid &&
+                      request.resource.data.userId == resource.data.userId &&
+                      request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAuthenticated() && 
+                      resource.data.userId == request.auth.uid;
+    }
+    
+    // Togets (Shopping List) - user-scoped shopping items
+    match /togets/{togetId} {
+      allow read: if isAuthenticated() && 
+                    resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && 
+                      request.resource.data.userId == request.auth.uid &&
+                      request.resource.data.createdAt == request.time &&
+                      request.resource.data.obtained == false;
+      allow update: if isAuthenticated() && 
+                      resource.data.userId == request.auth.uid &&
+                      request.resource.data.userId == resource.data.userId &&
+                      request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAuthenticated() && 
+                      resource.data.userId == request.auth.uid;
+    }
+    
+    // Voice cache - temporary storage for voice processing
+    match /voice_cache/{cacheId} {
+      allow read: if isAuthenticated() && 
+                    resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && 
+                      request.resource.data.userId == request.auth.uid &&
+                      request.resource.data.expiresAt is timestamp &&
+                      request.resource.data.expiresAt > request.time;
+      allow update: if false; // Voice cache is immutable
+      allow delete: if false; // Let TTL handle deletion
+    }
+    
+    // Sessions - for cross-device sync
+    match /sessions/{sessionId} {
+      allow read: if isAuthenticated() && 
+                    resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && 
+                      request.resource.data.userId == request.auth.uid &&
+                      request.resource.data.expiresAt is timestamp;
+      allow update: if isAuthenticated() && 
+                      resource.data.userId == request.auth.uid &&
+                      request.resource.data.userId == request.resource.data.userId;
+      allow delete: if false; // Let TTL handle deletion
+    }
+    
+    // Home Hustle Integration - only for linked accounts
+    match /home_hustle_sync/{docId} {
+      allow read: if hasHomeHustleLink();
+      allow write: if false; // Only backend can write
+    }
+  }
+}
